@@ -53,6 +53,90 @@
     <!-- Styles -->
     <link rel="stylesheet" href="assets/css/styles.css">
 
+    <!-- PATCH (2026-11-26): mobile nav overrides — keep company name on one line on phones,
+         and drop the "Get in Touch" button at very narrow widths rather than let it wrap.
+         Fold these into assets/css/styles.css directly whenever it's next touched; this block
+         deliberately sits after the main stylesheet so it wins the cascade without edits there. -->
+    <style>
+        /* Phones & small tablets: company name always on ONE line; the "Get in Touch"
+           button is hidden (the same link lives in the hamburger menu as "Contact"). */
+        @media (max-width: 900px) {
+            .nav-cta { display: none !important; }
+            .nav-inner { flex-wrap: nowrap !important; }
+            .nav-logo { flex: 1 1 auto; min-width: 0; }
+        }
+        @media (max-width: 600px) {
+            .nav-logo-text {
+                white-space: nowrap !important;
+                font-size: clamp(0.8rem, 4.6vw, 1.05rem) !important;
+                letter-spacing: 0.02em !important;
+            }
+        }
+
+        /* ADD (2026-11-26): FoodStream Trace provenance badge, used in the Data Flow
+           section. Self-contained — scoped "fst-" classes so it can't collide with
+           anything in styles.css. Echoes the dark cyan/blue look of the FoodStream
+           Trace app itself, so it reads as "this is the actual platform", not a
+           generic sponsor logo. */
+        .fst-badge {
+            position: relative;
+            margin: 3rem auto 0;
+            max-width: 560px;
+            padding: 2.2rem 2rem 1.8rem;
+            border-radius: 14px;
+            text-align: center;
+            background: radial-gradient(60% 70% at 50% 15%, rgba(10,132,255,.22), transparent 70%), #0a0f14;
+            border: 1px solid rgba(34,211,238,.20);
+            overflow: hidden;
+            isolation: isolate;
+        }
+        .fst-badge::before {
+            content: "";
+            position: absolute; inset: -25% -10%;
+            background: radial-gradient(closest-side, rgba(34,211,238,.12), transparent 70%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        .fst-badge-icon {
+            width: 88px; height: auto;
+            margin: 0 auto 0.9rem;
+            display: block;
+            filter: drop-shadow(0 0 18px rgba(34,211,238,.45)) drop-shadow(0 0 46px rgba(10,132,255,.3));
+        }
+        .fst-badge-eyebrow {
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 0.72rem; font-weight: 600;
+            letter-spacing: 0.22em; text-transform: uppercase;
+            color: #22d3ee;
+            margin: 0;
+        }
+        .fst-badge-eyebrow .fst-badge-sub {
+            display: block;
+            margin-top: 0.3rem;
+            font-size: 0.68rem; letter-spacing: 0.12em;
+            color: #6f8494; text-transform: none; font-weight: 400;
+        }
+        .fst-badge-tagline {
+            font-family: 'Cormorant Garamond', 'Times New Roman', serif;
+            font-size: 1.5rem; font-weight: 600;
+            color: #e8f1f8;
+            margin: 0.7rem 0 0.9rem;
+        }
+        .fst-badge-link { display:inline-block; margin-top:1rem; font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; color:#22d3ee; text-decoration:none; border-bottom:1px solid rgba(34,211,238,.4); padding-bottom:2px; }
+        .fst-badge-link:hover { color:#fff; border-color:#fff; }
+        .fst-badge-license {
+            font-size: 0.78rem; line-height: 1.65;
+            color: #a8bac8;
+            max-width: 420px; margin: 0 auto;
+        }
+        .fst-badge-license strong { color: #cfe9f5; font-weight: 600; }
+        @media (max-width: 480px) {
+            .fst-badge { margin-top: 2rem; padding: 1.8rem 1.3rem 1.5rem; }
+            .fst-badge-icon { width: 68px; }
+            .fst-badge-tagline { font-size: 1.25rem; }
+        }
+    </style>
+
     <!-- Preload LCP image -->
     <link rel="preload" as="image" href="assets/images/relish-logo.png">
 
@@ -313,6 +397,7 @@
                         <li role="none"><a href="#process" role="menuitem" onclick="closeNavDropdown()">Process</a></li>
                         <li role="none"><a href="#portfolio" role="menuitem" onclick="closeNavDropdown()">Products</a></li>
                         <li role="none"><a href="#dataflow" role="menuitem" onclick="closeNavDropdown()">Data Flow</a></li>
+                        <li role="none"><a href="trace.html" role="menuitem">FoodStream Trace</a></li>
                         <li role="none"><a href="#markets" role="menuitem" onclick="closeNavDropdown()">Markets</a></li>
                         <li role="none"><a href="#facility" role="menuitem" onclick="closeNavDropdown()">Facility</a></li>
                     </ul>
@@ -333,6 +418,7 @@
         <a href="#process" onclick="toggleMobileNav()">Process</a>
         <a href="#portfolio" onclick="toggleMobileNav()">Products</a>
         <a href="#dataflow" onclick="toggleMobileNav()">Data Flow</a>
+        <a href="trace.html">FoodStream Trace</a>
         <a href="#markets" onclick="toggleMobileNav()">Markets</a>
         <a href="#facility" onclick="toggleMobileNav()">Facility</a>
         <a href="#contact" onclick="toggleMobileNav()">Contact</a>
@@ -428,7 +514,7 @@
                 <div class="diff-card reveal" style="transition-delay:0.3s">
                     <div class="diff-icon"><svg class="ri" aria-hidden="true" width="28" height="28"><use href="#ri-data"/></svg></div>
                     <h3>Process Flow Automation</h3>
-                    <p>Total quality assurance through digital process flow tracking — every lot traced from purchase order to final shipment.</p>
+                    <p>Total quality assurance through digital process flow tracking — every lot traced from purchase order to final shipment, on our FoodStream Trace platform.</p>
                 </div>
             </div>
         </div>
@@ -620,6 +706,16 @@
                     </button>
                 </div>
             </div>
+
+            <!-- FoodStream Trace provenance badge: signals the plant/accounting software
+                 is proprietary and licensed exclusively to Relish, without a hard sell. -->
+            <div class="fst-badge">
+                <img src="assets/images/foodstream-swoosh.png" alt="FoodStream Trace" class="fst-badge-icon">
+                <p class="fst-badge-eyebrow">FoodStream Trace<span class="fst-badge-sub">トレーサビリティ · 可追溯</span></p>
+                <p class="fst-badge-tagline">Traceable by design.</p>
+                <p class="fst-badge-license">Proprietary traceability &amp; ERP platform developed by <strong>FoodStream Ltd</strong> — licensed exclusively to Relish Hao Hao Chi Foods &amp; Relish Foods Pvt Ltd.</p>
+                <a href="trace.html" class="fst-badge-link">See how FoodStream Trace works &rarr;</a>
+            </div>
         </div>
     </section>
 
@@ -632,12 +728,12 @@
 
             <div class="markets-grid">
                 <div class="market-card reveal">
-                    <div class="market-flag"><svg class="ri" aria-hidden="true" width="28" height="28"><use href="#ri-globe"/></svg><span class="market-label">JAPAN · 日本</span></div>
+                    <div class="market-flag"><svg class="ri" aria-hidden="true" width="28" height="28"><use href="#ri-globe"/></svg><span class="market-label">JAPAN · 日本</span></div>
                     <h3>Japan</h3>
                     <p>Shijimi (しじみ) is deeply embedded in Japanese cuisine — from traditional miso soup to health supplements. Japan is our primary market.</p>
                 </div>
                 <div class="market-card reveal" style="transition-delay:0.1s">
-                    <div class="market-flag"><svg class="ri" aria-hidden="true" width="28" height="28"><use href="#ri-globe"/></svg><span class="market-label">CHINA · 中国</span></div>
+                    <div class="market-flag"><svg class="ri" aria-hidden="true" width="28" height="28"><use href="#ri-globe"/></svg><span class="market-label">CHINA · 中国</span></div>
                     <h3>China</h3>
                     <p>Growing demand for premium clam products across China's expanding seafood market and foodservice industry.</p>
                 </div>
@@ -788,6 +884,7 @@
     <!-- ═══ FOOTER ═══ -->
     <footer role="contentinfo">
         <p>&copy; 2026 Relish Hao Hao Chi Foods. All Rights Reserved. &nbsp;|&nbsp; <a href="https://www.relishfoods.co">www.relishfoods.co</a></p>
+        <p style="margin-top:0.4rem;font-size:0.72rem;opacity:0.45;letter-spacing:0.03em;">Plant &amp; accounting systems run on FoodStream Trace</p>
     </footer>
 
     <!-- Scripts -->
